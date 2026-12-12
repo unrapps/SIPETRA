@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIPETRA | Sistem Pendataan Transportasi & SIM</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#F8FAFC',
+              cyan: '#0284C7',
+              indigo: '#4F46E5',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Tema Bright Digital Futuristic */
+    body {
+      background-color: #F8FAFC;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(2, 132, 199, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
+        radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: #0F172A;
+    }
+
+    /* Glassmorphism Cerah */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 4px 10px -6px rgba(15, 23, 42, 0.02);
+    }
+
+    .glass-card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(2, 132, 199, 0.4);
+      box-shadow: 0 14px 30px -5px rgba(2, 132, 199, 0.1);
+    }
+
+    /* Futuristik Glow Border pada Input Aktif */
+    .cyber-input:focus {
+      outline: none;
+      border-color: #0284C7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-100 selection:text-sky-900">
+
+  <!-- =================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                  -->
+  <!-- =================================================================== -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      
+      <!-- Brand Identity & Logo -->
+      <div class="flex items-center gap-3">
+        <!-- Ganti bagian ini dengan tag <img> jika ingin memakai logo file PNG sekolah -->
+        <img src="https://lh3.googleusercontent.com/d/121ssTc5QuPlKKH1HGkLiL7zXgTgeCQ7Y" alt="Logo Sekolah" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-indigo-800 bg-clip-text text-transparent">
+              SIPETRA
+            </h1>
+            <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-sky-100 text-sky-700 rounded-full border border-sky-200">
+              KESISWAAN
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">Sistem Pendataan Transportasi & Kepemilikan SIM</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (Default Aktif: Input Data) -->
+      <nav class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+        <button onclick="switchTab('input')" id="tab-input" class="tab-btn active flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-sky-700 shadow-sm">
+          <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+          <span>Input Data</span>
+        </button>
+        <button onclick="requestAdminTab('dashboard')" id="tab-dashboard" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="lock" id="lock-dashboard" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="requestAdminTab('rekap')" id="tab-rekap" class="tab-btn flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="lock" id="lock-rekap" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>Data Rekap</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Live Clock + Admin Action Group -->
+      <div class="flex items-center gap-2.5">
+        <!-- Jam & Tanggal Digital Real-Time -->
+        <div class="hidden lg:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/80">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <div class="text-right leading-tight">
+            <div id="live-clock" class="font-mono text-xs font-bold text-slate-800 tracking-wider">00:00:00 WIB</div>
+            <div id="live-date" class="text-[10px] font-medium text-slate-500">Memuat tanggal...</div>
+          </div>
+        </div>
+
+        <!-- Tombol Sync Master & Kunci (Muncul hanya setelah Admin Login) -->
+        <div id="admin-action-group" class="hidden items-center gap-2">
+          <button id="btn-sync-master" onclick="handleResetCache()" title="Segarkan Cache Master Siswa" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-sky-700 bg-white hover:bg-sky-50 border border-slate-200 rounded-lg transition-colors">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="icon-refresh"></i>
+            <span class="hidden sm:inline">Sync Master</span>
+          </button>
+
+          <button id="btn-logout-admin" onclick="logoutAdmin()" title="Kunci Kembali Akses Admin" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-white bg-rose-50 hover:bg-rose-600 border border-rose-200 hover:border-rose-600 rounded-lg transition-colors">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Kunci</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                              -->
+  <!-- =================================================================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================================================================= -->
+    <!-- SECTION 1: FORMULIR INPUT PENDATAAN (DEFAULT VIEW UNTUK SISWA)    -->
+    <!-- ================================================================= -->
+    <section id="view-input" class="max-w-3xl mx-auto">
+      <div class="glass-panel rounded-2xl overflow-hidden">
+        <!-- Header Form -->
+        <div class="bg-gradient-to-r from-sky-600 to-indigo-600 px-6 py-5 text-white">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold">Formulir Pendataan Transportasi & SIM</h2>
+              <p class="text-xs text-sky-100 mt-0.5">Pilih tingkat dan kelas untuk memuat daftar nama siswa secara otomatis</p>
+            </div>
+            <i data-lucide="cpu" class="w-8 h-8 text-white/30"></i>
+          </div>
+        </div>
+
+        <!-- Form Body -->
+        <form id="form-pendataan" onsubmit="submitFormPendataan(event)" class="p-6 space-y-6">
+          
+          <!-- Step 1: Identitas Siswa -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700">
+              <span class="w-5 h-5 rounded-full bg-sky-100 flex items-center justify-center font-mono">1</span>
+              <span>Identitas Peserta Didik</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tingkat Kelas <span class="text-rose-500">*</span></label>
+                <select id="input-tingkat" required onchange="onFormTingkatChange()" class="cyber-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800">
+                  <option value="">-- Pilih Tingkat --</option>
+                  <option value="10">Kelas 10</option>
+                  <option value="11">Kelas 11</option>
+                  <option value="12">Kelas 12</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Rombel / Kelas <span class="text-rose-500">*</span></label>
+                <select id="input-kelas" required disabled onchange="onFormKelasChange()" class="cyber-input w-full bg-slate-50 disabled:opacity-60 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800">
+                  <option value="">-- Pilih Tingkat Dahulu --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa <span class="text-rose-500">*</span></label>
+                <select id="input-nama" required disabled onchange="onFormSiswaChange()" class="cyber-input w-full bg-slate-50 disabled:opacity-60 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800">
+                  <option value="">-- Pilih Kelas Dahulu --</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">NISN (Otomatis)</label>
+                <input type="text" id="input-nisn" readonly placeholder="0000000000" class="w-full font-mono bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-600 cursor-not-allowed">
+              </div>
+            </div>
+          </div>
+
+          <hr class="border-slate-200/80">
+
+          <!-- Step 2: Moda Transportasi -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700">
+              <span class="w-5 h-5 rounded-full bg-sky-100 flex items-center justify-center font-mono">2</span>
+              <span>Moda Transportasi Harian</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Moda Transportasi Utama ke Sekolah <span class="text-rose-500">*</span></label>
+              <select id="input-moda" required onchange="onModaChange()" class="cyber-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800">
+                <option value="">-- Pilih Moda Transportasi --</option>
+                <option value="Sepeda Motor Pribadi">Sepeda Motor Pribadi (Mengendarai Sendiri)</option>
+                <option value="Mobil Pribadi">Mobil Pribadi (Mengendarai Sendiri)</option>
+                <option value="Diantar Orang Tua / Keluarga">Diantar Orang Tua / Keluarga</option>
+                <option value="Angkutan Umum / Ojek Online">Angkutan Umum / Angkot / Ojek Online</option>
+                <option value="Sepeda / Jalan Kaki">Sepeda / Jalan Kaki</option>
+              </select>
+            </div>
+
+            <!-- Conditional Section: Detail Kendaraan & SIM -->
+            <div id="section-kendaraan-sim" class="hidden space-y-4 p-4 rounded-xl bg-sky-50/60 border border-sky-200/80">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Merk / Tipe Kendaraan</label>
+                  <input type="text" id="input-kendaraan" placeholder="Contoh: Honda Beat / Yamaha NMAX" class="cyber-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Polisi (Plat Nomor) <span class="text-rose-500">*</span></label>
+                  <input type="text" id="input-plat" placeholder="Contoh: F 1234 ABC" class="cyber-input w-full font-mono uppercase bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Kepemilikan SIM <span class="text-rose-500">*</span></label>
+                  <select id="input-status-sim" onchange="onStatusSimChange()" class="cyber-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+                    <option value="">-- Pilih Status SIM --</option>
+                    <option value="Memiliki SIM">Memiliki SIM (Aktif)</option>
+                    <option value="Tidak Memiliki SIM">Tidak Memiliki SIM</option>
+                    <option value="Belum Cukup Umur">Belum Cukup Umur (&lt; 17 Thn)</option>
+                  </select>
+                </div>
+
+                <div id="box-nomor-sim" class="hidden">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor SIM (SIM C / A)</label>
+                  <input type="text" id="input-nomor-sim" placeholder="12-14 digit nomor SIM" class="cyber-input w-full font-mono bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+
+                <div id="box-berlaku-sim" class="hidden">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Berlaku Hingga</label>
+                  <input type="date" id="input-berlaku" class="cyber-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+                </div>
+              </div>
+
+              <!-- Peringatan Edukatif jika Tanpa SIM -->
+              <div id="alert-tanpa-sim" class="hidden flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <span class="font-bold">Catatan Pembinaan Kesiswaan:</span> Siswa yang mengendarai kendaraan bermotor tanpa SIM akan dicatat untuk program pembinaan keselamatan berlalu lintas bersama orang tua/wali.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex items-center justify-end gap-3">
+            <button type="reset" onclick="resetFormUI()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+              Reset Form
+            </button>
+            <button type="submit" id="btn-submit" class="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 shadow-lg shadow-sky-500/25 transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Simpan Data Pendataan</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 2: DASHBOARD ANALITIK (TERKUNCI PIN ADMIN)                -->
+    <!-- ================================================================= -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      
+      <!-- Filter Bar -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-2 h-6 rounded-full bg-sky-500"></div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Monitor Mobilitas Siswa</h2>
+            <p class="text-xs text-slate-500">Filter statistik berdasarkan angkatan dan rombongan belajar</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tingkat:</label>
+            <select id="dash-filter-tingkat" onchange="onDashTingkatChange()" class="cyber-input bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
+              <option value="ALL">Semua Tingkat (10, 11, 12)</option>
+              <option value="10">Kelas 10</option>
+              <option value="11">Kelas 11</option>
+              <option value="12">Kelas 12</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kelas:</label>
+            <select id="dash-filter-kelas" onchange="loadDashboard()" class="cyber-input bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 min-w-[140px]">
+              <option value="ALL">Semua Kelas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Progres Pendataan -->
+        <div class="glass-panel glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Siswa Terdata</span>
+            <span class="p-2 rounded-xl bg-sky-50 text-sky-600"><i data-lucide="users" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-terdata" class="font-mono text-2xl font-bold text-slate-900">0</span>
+            <span class="font-mono text-xs text-slate-400">/ <span id="kpi-target">0</span></span>
+          </div>
+          <div class="mt-3 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div id="kpi-progress-bar" class="bg-gradient-to-r from-sky-500 to-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="kpi-persen" class="mt-1.5 text-[11px] font-medium text-sky-600">0% kelengkapan data</p>
+        </div>
+
+        <!-- KPI 2: Pengguna Kendaraan Pribadi -->
+        <div class="glass-panel glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kendaraan Pribadi</span>
+            <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="bike" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-pribadi" class="font-mono text-2xl font-bold text-slate-900">0</span>
+            <span class="text-xs text-slate-500">siswa</span>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-500">Membawa motor/mobil sendiri ke sekolah</p>
+        </div>
+
+        <!-- KPI 3: Tertib SIM -->
+        <div class="glass-panel glass-card-hover rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Memiliki SIM Aktif</span>
+            <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-punya-sim" class="font-mono text-2xl font-bold text-emerald-600">0</span>
+            <span class="text-xs text-slate-500">siswa</span>
+          </div>
+          <p class="mt-3 text-[11px] text-emerald-700">Memenuhi syarat legalitas berkendara</p>
+        </div>
+
+        <!-- KPI 4: Alert Pelanggaran -->
+        <div class="glass-panel glass-card-hover rounded-2xl p-5 border-rose-200/70 bg-rose-50/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-500">Berkendara Tanpa SIM</span>
+            <span class="p-2 rounded-xl bg-rose-100 text-rose-600"><i data-lucide="alert-triangle" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-tanpa-sim" class="font-mono text-2xl font-bold text-rose-600">0</span>
+            <span class="text-xs text-rose-500 font-medium">perlu pembinaan</span>
+          </div>
+          <p class="mt-3 text-[11px] text-rose-700">Membawa motor/mobil tanpa SIM sah</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Distribusi Moda Transportasi</h3>
+            <p class="text-xs text-slate-500 mb-4">Proporsi cara siswa berangkat ke sekolah</p>
+          </div>
+          <div class="relative h-64 w-full flex items-center justify-center">
+            <canvas id="chartModa"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Kepatuhan SIM Pengendara Pribadi per Tingkat</h3>
+            <p class="text-xs text-slate-500 mb-4">Perbandingan siswa pengendara pribadi yang memiliki SIM vs belum memiliki SIM</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chartSimTingkat"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- SECTION 3: TABEL REKAP & EXPORT (TERKUNCI PIN ADMIN)              -->
+    <!-- ================================================================= -->
+    <section id="view-rekap" class="hidden space-y-4">
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Basis Data Terkini Transportasi & SIM</h2>
+            <p class="text-xs text-slate-500">Menampilkan data sesuai filter aktif pada Dashboard (<span id="rekap-count" class="font-mono font-bold text-sky-700">0</span> data)</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="search-rekap" onkeyup="filterTableRekap()" placeholder="Cari nama, NISN, plat..." class="cyber-input pl-9 pr-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs w-56">
+            </div>
+
+            <button onclick="exportToCSV()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+                <th class="py-3 px-4">Waktu</th>
+                <th class="py-3 px-4">NISN</th>
+                <th class="py-3 px-4">Nama Siswa</th>
+                <th class="py-3 px-4">Kelas</th>
+                <th class="py-3 px-4">Moda Transportasi</th>
+                <th class="py-3 px-4">Kendaraan / Plat</th>
+                <th class="py-3 px-4">Status SIM</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-rekap" class="divide-y divide-slate-100 text-xs bg-white/70">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-slate-400">Memuat data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MODAL OTENTIKASI PIN ADMIN                                        -->
+    <!-- ================================================================= -->
+    <div id="modal-pin" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="glass-panel bg-white/95 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Akses Terbatas Kesiswaan</h3>
+              <p class="text-[11px] text-slate-500">Masukkan PIN Admin untuk membuka data</p>
+            </div>
+          </div>
+          <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form onsubmit="submitPinAdmin(event)" class="space-y-4">
+          <div>
+            <input type="password" id="input-admin-pin" inputmode="numeric" maxlength="8" required placeholder="••••••" 
+              class="cyber-input w-full text-center font-mono text-xl tracking-[0.5em] bg-slate-50 border border-slate-200 rounded-xl py-3 text-slate-900">
+            <p id="pin-error-msg" class="hidden text-center text-xs font-semibold text-rose-600 mt-2">
+              PIN tidak valid. Akses ditolak.
+            </p>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+              Batal
+            </button>
+            <button type="submit" id="btn-verify-pin" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 shadow-md">
+              Buka Akses
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-box" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border bg-white text-slate-800 text-xs font-semibold">
+      <span id="toast-icon"></span>
+      <span id="toast-msg">Pesan notifikasi</span>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loader" class="fixed inset-0 z-50 bg-slate-900/20 backdrop-blur-[2px] hidden items-center justify-center">
+    <div class="bg-white px-5 py-4 rounded-2xl shadow-xl border border-slate-100 flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></div>
+      <span class="text-xs font-bold text-slate-700" id="loader-text">Menyinkronkan data...</span>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT CONTROLLER (GITHUB PAGES FETCH API)                      -->
+  <!-- =================================================================== -->
+  <script>
+    // ===================================================================
+    // KONFIGURASI API GOOGLE APPS SCRIPT (WAJIB DIISI URL WEB APP ANDA)
+    // ===================================================================
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwpqswXYWzM3_gA_7R8xFVCnRf6ag9v-ezBUJDJM-C5dLIxwFpvdF7xhUF3dg0SEIMf/exec';
+
+    // State Global
+    let cachedSiswaByTingkat = {};
+    let currentRecords = [];
+    let chartModaInstance = null;
+    let chartSimInstance = null;
+
+    // State Keamanan Admin
+    let isAdminUnlocked = sessionStorage.getItem('sipetra_admin_unlocked') === 'true';
+    let pendingTargetTab = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      startLiveClock();
+      if (isAdminUnlocked) {
+        unlockAdminUI();
+      }
+    });
+
+    // -------------------------------------------------------------------
+    // 1. NAVIGASI TAB & KEAMANAN PIN ADMIN
+    // -------------------------------------------------------------------
+    function switchTab(tabName) {
+      ['dashboard', 'input', 'rekap'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('bg-white', 'text-sky-700', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('bg-white', 'text-sky-700', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    function requestAdminTab(targetTab) {
+      if (isAdminUnlocked) {
+        switchTab(targetTab);
+        if (!currentRecords.length) loadDashboard();
+        return;
+      }
+      pendingTargetTab = targetTab;
+      document.getElementById('pin-error-msg').classList.add('hidden');
+      document.getElementById('input-admin-pin').value = '';
+      const modal = document.getElementById('modal-pin');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('input-admin-pin').focus(), 100);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('modal-pin');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingTargetTab = null;
+    }
+
+    function submitPinAdmin(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById('input-admin-pin').value;
+      const btn = document.getElementById('btn-verify-pin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      fetch(`${GAS_API_URL}?action=verifyAdminPin&pin=${encodeURIComponent(pinInput)}`)
+        .then(res => res.json())
+        .then(isValid => {
+          btn.disabled = false;
+          btn.textContent = 'Buka Akses';
+
+          if (isValid === true) {
+            isAdminUnlocked = true;
+            sessionStorage.setItem('sipetra_admin_unlocked', 'true');
+            unlockAdminUI();
+            const target = pendingTargetTab || 'dashboard';
+            closePinModal();
+            switchTab(target);
+            loadDashboard();
+            showToast('Akses Admin Kesiswaan dibuka.', 'success');
+          } else {
+            document.getElementById('pin-error-msg').classList.remove('hidden');
+            document.getElementById('input-admin-pin').value = '';
+            document.getElementById('input-admin-pin').focus();
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.textContent = 'Buka Akses';
+          showToast('Gagal terhubung ke server: ' + err.message, 'error');
+        });
+    }
+
+    function unlockAdminUI() {
+      const lockDash = document.getElementById('lock-dashboard');
+      const lockRekap = document.getElementById('lock-rekap');
+      if (lockDash) { lockDash.setAttribute('data-lucide', 'layout-dashboard'); lockDash.classList.remove('text-amber-600'); }
+      if (lockRekap) { lockRekap.setAttribute('data-lucide', 'table-2'); lockRekap.classList.remove('text-amber-600'); }
+      
+      const adminGroup = document.getElementById('admin-action-group');
+      if (adminGroup) { adminGroup.classList.remove('hidden'); adminGroup.classList.add('flex'); }
+      lucide.createIcons();
+    }
+
+    function logoutAdmin() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('sipetra_admin_unlocked');
+      currentRecords = [];
+
+      const lockDash = document.getElementById('lock-dashboard');
+      const lockRekap = document.getElementById('lock-rekap');
+      if (lockDash) { lockDash.setAttribute('data-lucide', 'lock'); lockDash.classList.add('text-amber-600'); }
+      if (lockRekap) { lockRekap.setAttribute('data-lucide', 'lock'); lockRekap.classList.add('text-amber-600'); }
+
+      const adminGroup = document.getElementById('admin-action-group');
+      if (adminGroup) { adminGroup.classList.add('hidden'); adminGroup.classList.remove('flex'); }
+
+      switchTab('input');
+      lucide.createIcons();
+      showToast('Akses Admin berhasil dikunci kembali.', 'success');
+    }
+
+    // -------------------------------------------------------------------
+    // 2. UI HELPERS (LOADER, TOAST, JAM DIGITAL)
+    // -------------------------------------------------------------------
+    function showLoader(show, text = 'Memproses data...') {
+      const loader = document.getElementById('loader');
+      document.getElementById('loader-text').textContent = text;
+      if (show) {
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+      } else {
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = message;
+
+      if (type === 'success') {
+        box.className = 'flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs font-semibold';
+        icon.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>';
+      } else {
+        box.className = 'flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs font-semibold';
+        icon.innerHTML = '<i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>';
+      }
+      lucide.createIcons();
+
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3500);
+    }
+
+    function startLiveClock() {
+      const clockEl = document.getElementById('live-clock');
+      const dateEl = document.getElementById('live-date');
+      if (!clockEl || !dateEl) return;
+
+      function updateTime() {
+        const now = new Date();
+        const jam = String(now.getHours()).padStart(2, '0');
+        const menit = String(now.getMinutes()).padStart(2, '0');
+        const detik = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = `${jam}:${menit}:${detik} WIB`;
+
+        const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+        dateEl.textContent = now.toLocaleDateString('id-ID', opsiTanggal);
+      }
+      updateTime();
+      setInterval(updateTime, 1000);
+    }
+
+    // -------------------------------------------------------------------
+    // 3. DASHBOARD & CHARTS LOGIC
+    // -------------------------------------------------------------------
+    function onDashTingkatChange() {
+      const tingkat = document.getElementById('dash-filter-tingkat').value;
+      const kelasSelect = document.getElementById('dash-filter-kelas');
+      kelasSelect.innerHTML = '<option value="ALL">Semua Kelas</option>';
+
+      if (tingkat !== 'ALL') {
+        fetch(`${GAS_API_URL}?action=getDaftarKelas&tingkat=${tingkat}`)
+          .then(res => res.json())
+          .then(kelasList => {
+            kelasList.forEach(k => {
+              kelasSelect.innerHTML += `<option value="${k}">${k}</option>`;
+            });
+            loadDashboard();
+          });
+      } else {
+        loadDashboard();
+      }
+    }
+
+    function loadDashboard() {
+      const tingkat = document.getElementById('dash-filter-tingkat').value;
+      const kelas = document.getElementById('dash-filter-kelas').value;
+      showLoader(true, 'Memuat analitik...');
+
+      fetch(`${GAS_API_URL}?action=getDashboardData&tingkat=${tingkat}&kelas=${encodeURIComponent(kelas)}`)
+        .then(res => res.json())
+        .then(res => {
+          showLoader(false);
+          updateKPI(res.stats);
+          renderCharts(res.stats);
+          currentRecords = res.records;
+          renderTableRekap(currentRecords);
+        })
+        .catch(err => {
+          showLoader(false);
+          showToast('Gagal memuat analitik: ' + err.message, 'error');
+        });
+    }
+
+    function updateKPI(stats) {
+      document.getElementById('kpi-terdata').textContent = stats.totalTerdata.toLocaleString('id-ID');
+      document.getElementById('kpi-target').textContent = stats.totalTarget.toLocaleString('id-ID');
+
+      const persen = stats.totalTarget > 0 ? Math.round((stats.totalTerdata / stats.totalTarget) * 100) : 0;
+      document.getElementById('kpi-progress-bar').style.width = `${Math.min(persen, 100)}%`;
+      document.getElementById('kpi-persen').textContent = `${persen}% kelengkapan data`;
+
+      let pribadi = 0;
+      Object.keys(stats.modaCount).forEach(k => {
+        if (k.toLowerCase().includes('pribadi')) pribadi += stats.modaCount[k];
+      });
+      document.getElementById('kpi-pribadi').textContent = pribadi.toLocaleString('id-ID');
+      document.getElementById('kpi-punya-sim').textContent = (stats.simCount['Memiliki SIM'] || 0).toLocaleString('id-ID');
+      document.getElementById('kpi-tanpa-sim').textContent = (stats.peringatanTanpaSim || 0).toLocaleString('id-ID');
+    }
+
+    function renderCharts(stats) {
+      const ctxModa = document.getElementById('chartModa').getContext('2d');
+      const modaLabels = Object.keys(stats.modaCount);
+      const modaValues = Object.values(stats.modaCount);
+
+      if (chartModaInstance) chartModaInstance.destroy();
+      chartModaInstance = new Chart(ctxModa, {
+        type: 'doughnut',
+        data: {
+          labels: modaLabels.length ? modaLabels : ['Belum ada data'],
+          datasets: [{
+            data: modaValues.length ? modaValues : [1],
+            backgroundColor: modaValues.length ? ['#0284C7', '#4F46E5', '#10B981', '#F59E0B', '#64748B'] : ['#E2E8F0'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, boxWidth: 12 } }
+          }
+        }
+      });
+
+      const ctxSim = document.getElementById('chartSimTingkat').getContext('2d');
+      const t10 = stats.perTingkatSim['10'] || { punya: 0, tidakPunya: 0 };
+      const t11 = stats.perTingkatSim['11'] || { punya: 0, tidakPunya: 0 };
+      const t12 = stats.perTingkatSim['12'] || { punya: 0, tidakPunya: 0 };
+
+      if (chartSimInstance) chartSimInstance.destroy();
+      chartSimInstance = new Chart(ctxSim, {
+        type: 'bar',
+        data: {
+          labels: ['Kelas 10', 'Kelas 11', 'Kelas 12'],
+          datasets: [
+            { label: 'Memiliki SIM', data: [t10.punya, t11.punya, t12.punya], backgroundColor: '#10B981', borderRadius: 6 },
+            { label: 'Berkendara Tanpa SIM', data: [t10.tidakPunya, t11.tidakPunya, t12.tidakPunya], backgroundColor: '#F43F5E', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          },
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, boxWidth: 12 } }
+          }
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------
+    // 4. FORM INPUT PENDATAAN
+    // -------------------------------------------------------------------
+    function onFormTingkatChange() {
+      const tingkat = document.getElementById('input-tingkat').value;
+      const kelasSelect = document.getElementById('input-kelas');
+      const namaSelect = document.getElementById('input-nama');
+      document.getElementById('input-nisn').value = '';
+
+      kelasSelect.innerHTML = '<option value="">Memuat kelas...</option>';
+      kelasSelect.disabled = true;
+      namaSelect.innerHTML = '<option value="">-- Pilih Kelas Dahulu --</option>';
+      namaSelect.disabled = true;
+
+      if (!tingkat) return;
+
+      if (cachedSiswaByTingkat[tingkat]) {
+        populateFormKelas(cachedSiswaByTingkat[tingkat]);
+        return;
+      }
+
+      fetch(`${GAS_API_URL}?action=getSiswaByTingkat&tingkat=${tingkat}`)
+        .then(res => res.json())
+        .then(siswaList => {
+          cachedSiswaByTingkat[tingkat] = siswaList;
+          populateFormKelas(siswaList);
+        })
+        .catch(err => {
+          kelasSelect.innerHTML = '<option value="">Gagal memuat kelas</option>';
+          showToast('Gagal memuat daftar siswa: ' + err.message, 'error');
+        });
+    }
+
+    function populateFormKelas(siswaList) {
+      const kelasSelect = document.getElementById('input-kelas');
+      const uniqueKelas = [...new Set(siswaList.map(s => s.kelas))].sort();
+
+      kelasSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+      uniqueKelas.forEach(k => {
+        kelasSelect.innerHTML += `<option value="${k}">${k}</option>`;
+      });
+      kelasSelect.disabled = false;
+    }
+
+    function onFormKelasChange() {
+      const tingkat = document.getElementById('input-tingkat').value;
+      const kelas = document.getElementById('input-kelas').value;
+      const namaSelect = document.getElementById('input-nama');
+      document.getElementById('input-nisn').value = '';
+
+      if (!kelas) {
+        namaSelect.innerHTML = '<option value="">-- Pilih Kelas Dahulu --</option>';
+        namaSelect.disabled = true;
+        return;
+      }
+
+      const siswaKelas = (cachedSiswaByTingkat[tingkat] || [])
+        .filter(s => s.kelas === kelas)
+        .sort((a, b) => a.nama.localeCompare(b.nama));
+
+      namaSelect.innerHTML = '<option value="">-- Pilih Nama Siswa --</option>';
+      siswaKelas.forEach(s => {
+        namaSelect.innerHTML += `<option value="${s.nama}" data-nisn="${s.nisn}">${s.nama}</option>`;
+      });
+      namaSelect.disabled = false;
+    }
+
+    function onFormSiswaChange() {
+      const namaSelect = document.getElementById('input-nama');
+      const selectedOption = namaSelect.options[namaSelect.selectedIndex];
+      document.getElementById('input-nisn').value = selectedOption ? (selectedOption.getAttribute('data-nisn') || '') : '';
+    }
+
+    function onModaChange() {
+      const moda = document.getElementById('input-moda').value;
+      const secKendaraan = document.getElementById('section-kendaraan-sim');
+      const inputPlat = document.getElementById('input-plat');
+      const inputStatusSim = document.getElementById('input-status-sim');
+
+      if (moda.toLowerCase().includes('pribadi')) {
+        secKendaraan.classList.remove('hidden');
+        inputPlat.required = true;
+        inputStatusSim.required = true;
+      } else {
+        secKendaraan.classList.add('hidden');
+        inputPlat.required = false;
+        inputStatusSim.required = false;
+      }
+    }
+
+    function onStatusSimChange() {
+      const status = document.getElementById('input-status-sim').value;
+      const boxNomor = document.getElementById('box-nomor-sim');
+      const boxBerlaku = document.getElementById('box-berlaku-sim');
+      const alertTanpa = document.getElementById('alert-tanpa-sim');
+
+      if (status === 'Memiliki SIM') {
+        boxNomor.classList.remove('hidden');
+        boxBerlaku.classList.remove('hidden');
+        alertTanpa.classList.add('hidden');
+      } else if (status === 'Tidak Memiliki SIM' || status === 'Belum Cukup Umur') {
+        boxNomor.classList.add('hidden');
+        boxBerlaku.classList.add('hidden');
+        alertTanpa.classList.remove('hidden');
+      } else {
+        boxNomor.classList.add('hidden');
+        boxBerlaku.classList.add('hidden');
+        alertTanpa.classList.add('hidden');
+      }
+    }
+
+    function resetFormUI() {
+      document.getElementById('section-kendaraan-sim').classList.add('hidden');
+      document.getElementById('input-kelas').disabled = true;
+      document.getElementById('input-nama').disabled = true;
+    }
+
+    function submitFormPendataan(e) {
+      e.preventDefault();
+      const moda = document.getElementById('input-moda').value;
+      const isPribadi = moda.toLowerCase().includes('pribadi');
+
+      const payload = {
+        tingkat: document.getElementById('input-tingkat').value,
+        kelas: document.getElementById('input-kelas').value,
+        nama: document.getElementById('input-nama').value,
+        nisn: document.getElementById('input-nisn').value,
+        modaTransportasi: moda,
+        jenisKendaraan: isPribadi ? document.getElementById('input-kendaraan').value : '-',
+        platNomor: isPribadi ? document.getElementById('input-plat').value : '-',
+        statusSim: isPribadi ? document.getElementById('input-status-sim').value : 'Tidak Berlaku',
+        nomorSim: (isPribadi && document.getElementById('input-status-sim').value === 'Memiliki SIM') 
+          ? document.getElementById('input-nomor-sim').value : '-',
+        berlakuHingga: (isPribadi && document.getElementById('input-status-sim').value === 'Memiliki SIM') 
+          ? document.getElementById('input-berlaku').value : '-'
+      };
+
+      showLoader(true, 'Menyimpan data siswa...');
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => res.json())
+        .then(res => {
+          showLoader(false);
+          if (res.status === 'success') {
+            showToast(res.message, 'success');
+            document.getElementById('form-pendataan').reset();
+            resetFormUI();
+            if (isAdminUnlocked) loadDashboard();
+          } else {
+            showToast(res.message, 'error');
+          }
+        })
+        .catch(err => {
+          showLoader(false);
+          showToast('Gagal menyimpan data: ' + err.message, 'error');
+        });
+    }
+
+    // -------------------------------------------------------------------
+    // 5. TABEL REKAP, EXPORT CSV & SYNC CACHE
+    // -------------------------------------------------------------------
+    function renderTableRekap(records) {
+      const tbody = document.getElementById('tbody-rekap');
+      document.getElementById('rekap-count').textContent = records.length;
+
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data pendataan pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => {
+        let badgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (r.statusSim === 'Memiliki SIM') badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        else if (r.statusSim === 'Tidak Memiliki SIM') badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
+        else if (r.statusSim === 'Belum Cukup Umur') badgeClass = 'bg-amber-50 text-amber-700 border-amber-200';
+
+        return `
+          <tr class="hover:bg-sky-50/40 transition-colors">
+            <td class="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${r.timestamp}</td>
+            <td class="py-3 px-4 font-mono text-slate-700">${r.nisn}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${r.nama}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 font-semibold text-slate-700">${r.kelas}</span></td>
+            <td class="py-3 px-4 text-slate-700">${r.moda}</td>
+            <td class="py-3 px-4">
+              <div class="text-slate-700">${r.kendaraan}</div>
+              ${r.plat !== '-' ? `<div class="font-mono text-[11px] font-bold text-sky-700">${r.plat}</div>` : ''}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeClass}">
+                ${r.statusSim}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTableRekap() {
+      const keyword = document.getElementById('search-rekap').value.toLowerCase();
+      const filtered = currentRecords.filter(r => 
+        r.nama.toLowerCase().includes(keyword) ||
+        r.nisn.toLowerCase().includes(keyword) ||
+        r.kelas.toLowerCase().includes(keyword) ||
+        r.plat.toLowerCase().includes(keyword)
+      );
+      renderTableRekap(filtered);
+    }
+
+    function exportToCSV() {
+      if (!currentRecords.length) {
+        showToast('Tidak ada data untuk diekspor.', 'error');
+        return;
+      }
+
+      const headers = ['Timestamp', 'NISN', 'Nama_Siswa', 'Tingkat', 'Kelas', 'Moda_Transportasi', 'Kendaraan', 'Plat_Nomor', 'Status_SIM', 'Nomor_SIM', 'Berlaku_Hingga'];
+      const rows = currentRecords.map(r => [
+        `"${r.timestamp}"`, `"${r.nisn}"`, `"${r.nama}"`, `"${r.tingkat}"`, `"${r.kelas}"`,
+        `"${r.moda}"`, `"${r.kendaraan}"`, `"${r.plat}"`, `"${r.statusSim}"`, `"${r.nomorSim}"`, `"${r.berlaku}"`
+      ]);
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `Rekap_Transportasi_SIM_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function handleResetCache() {
+      const icon = document.getElementById('icon-refresh');
+      icon.classList.add('animate-spin');
+      fetch(`${GAS_API_URL}?action=resetMasterCache`)
+        .then(res => res.json())
+        .then(res => {
+          icon.classList.remove('animate-spin');
+          cachedSiswaByTingkat = {};
+          showToast(res.message, 'success');
+        })
+        .catch(err => {
+          icon.classList.remove('animate-spin');
+          showToast('Gagal sync master: ' + err.message, 'error');
+        });
+    }
+  </script>
+</body>
+</html>
